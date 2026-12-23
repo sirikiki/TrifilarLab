@@ -1,0 +1,28 @@
+# Python and generated build artifacts
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+/build/
+/dist/
+*.spec
+*.dll
+*.exe
+
+# Local camera SDKs, calibration, settings and recordings
+user_data/
+camera_sdk/
+calibration/
+config/
+Log/
+logs/
+recordings/
+*.csv
+*.npz
+*.log
+*.avi
+*.mp4
+camera_settings.json
+disk_layout.json
+inertia_inputs.json
+language.json

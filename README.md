@@ -14,7 +14,7 @@ A Windows desktop application for measuring the oscillation period and moment of
 ![Languages](https://img.shields.io/badge/languages-English%20%2F%20Simplified%20Chinese-64748B)
 ![Release](https://img.shields.io/badge/release-1.0-2e8b57)
 
-[Quick start](#quick-start) · [Features](#features) · [How it works](#how-it-works) · [Calculator](#inertia-calculator) · [Experimental results](#experimental-results)
+[Quick start](#quick-start) · [Features](#features) · [How it works](#how-it-works) · [Calculator](#inertia-calculator) · [Experimental results](#experimental-results) · [Build from source](BUILD.md)
 
 **A software made by Siri.y**
 
@@ -50,6 +50,10 @@ The project was developed for an undergraduate physics experiment comparing visi
 8. Open **Inertia calculator**, enter independently measured dimensions and masses, then import the measured period. Repeat for the desired loading conditions. Photogate periods are entered separately.
 
 A fresh installation starts with English selected. To switch languages, close the camera, save any open experiment, select **Settings → Language → Simplified Chinese → Done**.
+
+## Build from source
+
+The complete application source is available in [`source/`](source/), along with pinned Python dependencies and a Windows build script. See [BUILD.md](BUILD.md) to run from source or build the portable application.
 
 ## Camera setup and calibration
 
