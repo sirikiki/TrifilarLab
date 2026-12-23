@@ -4,7 +4,9 @@
 
 **From camera images to measurable rotational motion.**
 
-A Windows desktop application for measuring the oscillation period and moment of inertia of a trifilar pendulum using computer vision and ArUco markers.
+A new approach to the traditional photogate-based trifilar pendulum experiment.
+
+A Windows desktop application for measuring the oscillation period and moment of inertia using computer vision and ArUco markers, with a built-in calculator for conventional measurements.
 
 ![Platform](https://img.shields.io/badge/platform-Windows%20x64-0078D6)
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB)
@@ -28,22 +30,22 @@ The project was developed for an undergraduate physics experiment comparing visi
 
 ## Features
 
-- Camera discovery for Windows UVC devices and compatible cameras using the separately imported Orbbec SDK v1. Supports calibrated monocular RGB and packed stereo input.
+- Discover connected cameras and use your own compatible camera with imported calibration or a supported camera SDK.
 - ArUco marker layout learning and central-hole-assisted disk center localization.
 - Real-time twist-angle curve, 3D disk visualization and disk center position.
 - Automatic stop at a target number of qualified complete cycles, or manual stop.
 - Timestamped JSON experiments with CSV export and replay.
 - Moment of inertia calculator with theoretical, vision-based and photogate-based results for disk, ring and steel-ball configurations.
-- English interface by default, with Simplified Chinese available in Settings.
+- English and Simplified Chinese support.
 
 ## Quick start
 
 1. Download the portable Windows x64 archive when it is available in [Releases](https://github.com/sirikiki/Trifilar-Lab/releases).
 2. Extract the entire archive to a writable directory. Keep the executable, `_internal`, `native`, and `THIRD_PARTY_LICENSES` together.
-3. Double-click `Trifilar Lab.exe`. Python installation is unnecessary for the portable build.
+3. Double-click `Trifilar Lab.exe`.
 4. Attach three ArUco markers (IDs 0, 1 and 2) to the lower disk, with a visible central hole and clear marker borders. Mount the camera rigidly at a slightly oblique angle and provide adequate lighting.
-5. In **Settings**, scan and select your camera, import the required calibration or SDK as described below, enter the disk diameter and marker black-border side length, and choose a target cycle count.
-6. Choose **Open preview**, **Learn marker layout**, and **Set zero** after the disk has settled. Check that the markers and disk center are located reliably.
+5. Open **Settings** and complete camera setup and experiment settings as described below. Click **Done** before opening the camera.
+6. Choose **Open preview**. Confirm that the three markers can be detected, click **Learn marker layout**, and wait for the disk center to be located. With the disk stationary and at its equilibrium position, click **Set zero**.
 7. Click **Start recording**, gently release the disk into torsional motion, and wait for the target cycles or use **Stop and measure**. Save the experiment to keep the JSON and CSV together.
 8. Open **Inertia calculator**, enter independently measured dimensions and masses, then import the measured period. Repeat for the desired loading conditions. Photogate periods are entered separately.
 
@@ -51,13 +53,63 @@ A fresh installation starts with English selected. To switch languages, close th
 
 ## Camera setup and calibration
 
-- **Standard USB/UVC camera:** connect the device, click **Scan cameras**, select the detected camera, and import a camera-specific calibration matching the actual resolution and lens. A monocular `.npz` or `.json` must contain `K` (3 × 3 intrinsic matrix), `D` (OpenCV distortion coefficients), and `image_size` (`[width, height]` in pixels).
-- **Packed stereo UVC camera:** import a compatible stereo NPZ containing the original physical parameters (`K_left`, `D_left`, `K_right`, `D_right`, `R`, `T`, `image_size`, `units="m"`; per-eye image size). Use a side-by-side stream with matching eye order.
-- **Supported SDK camera:** import the Windows x64 Orbbec SDK v1 by selecting `OrbbecSDK.dll` alongside its companion DLLs, scan cameras, and select the detected SDK device. The application uses its factory RGB calibration. This adapter is specific to the supported SDK interface.
+### 1. Position the camera and prepare the markers
 
-Select **Auto exposure**, **Camera settings** (leave the existing device controls in place), or **Manual exposure**. Auto and manual controls use the device driver or SDK; if the camera rejects a control, use Camera settings. Manual values follow the driver’s units and range.
+Mount the camera on a rigid stand with a clear, slightly oblique view of the upper face of the suspended lower disk. Place three ArUco 4×4 markers (dictionary `DICT_4X4_50`, IDs 0, 1 and 2) flat on the disk. Keep all marker borders and the central hole visible throughout the pendulum's small-angle motion. Use sufficient, even lighting and prevent camera movement or contact with the pendulum.
 
-Trifilar Lab is a lightweight measurement application. For your own camera calibration, use a suitable calibration workflow before measurement. For packed stereo rigs, the guided calibration workflow in [Stereo Motion Measurement](https://github.com/sirikiki/Stereo-Motion-Measurement) can create a compatible NPZ file. No developer calibration or SDK binaries are preinstalled with Trifilar Lab.
+<p align="center"><img src="README-assets/camera-setup.png" alt="Reference arrangement of the camera, tripod and three-marker trifilar pendulum disk" width="340"></p>
+
+<p align="center"><em>Example camera and pendulum arrangement.</em></p>
+
+### 2. Connect and configure your camera
+
+In **Settings → Camera settings**, connect the camera by USB and click **Scan cameras**. Select the appropriate device from the list. Choose one of the following two workflows according to your camera.
+
+| Button | What it does | When to use it |
+| --- | --- | --- |
+| **Import calibration** | Loads the intrinsic parameters, distortion coefficients and image resolution required for metric measurements. | Standard USB/UVC cameras, including compatible monocular and packed stereo cameras. |
+| **Import camera SDK** | Loads supported manufacturer camera runtime libraries so Trifilar Lab can discover SDK devices and use their factory-calibrated RGB stream. | A supported vendor camera that exposes its calibration through its SDK. |
+
+#### Option A — Ordinary USB/UVC camera
+
+1. Connect your camera, click **Scan cameras**, and select its Windows camera entry (for example, *USB Camera*).
+2. Click **Import calibration** and select a calibration file for this specific camera, lens and image resolution. A monocular `.npz` or `.json` must contain `K` (the 3 × 3 intrinsic matrix), `D` (OpenCV distortion coefficients), and `image_size` (`[width, height]` in pixels).
+3. For a packed stereo camera, choose a compatible stereo NPZ containing the physical calibration parameters `K_left`, `D_left`, `K_right`, `D_right`, `R`, `T`, `image_size` and `units="m"`. The size refers to each eye. The camera must deliver a side-by-side stream with the same eye order as the calibration.
+4. Confirm that the calibration was imported. Continue with exposure and experiment settings below.
+
+Trifilar Lab uses pre-existing calibration data. Calibrate your camera in a suitable calibration application before measuring. For packed stereo rigs, [Stereo Motion Measurement](https://github.com/sirikiki/Stereo-Motion-Measurement) provides guided stereo calibration and compatible NPZ export.
+
+#### Option B — Camera using a manufacturer SDK
+
+1. Obtain the supported Windows x64 SDK for your device and extract it into a directory with its companion runtime DLLs. Install the manufacturer's device driver if required.
+2. Connect your camera, click **Import camera SDK**, and select the SDK library. For the Orbbec SDK v1 adapter currently supported, select `OrbbecSDK.dll` from this directory, keeping its companion DLLs alongside it.
+3. Click **Scan cameras** again and select the camera entry marked **(SDK)**. The SDK supplies the camera's factory RGB calibration, so a separate calibration-file import is unnecessary for this workflow.
+4. Confirm that the SDK device is selected, then configure exposure and experiment settings. Click **Done** to save the camera selection and open **Open preview** when ready.
+
+This interface supports the currently implemented SDK adapter. Cameras from other manufacturers can use the calibrated UVC workflow when they provide a compatible Windows video stream. Additional vendor SDK interfaces require a matching adapter.
+
+### 3. Set exposure
+
+Choose the exposure mode in **Camera settings → Exposure** before opening the preview.
+
+| Mode | When to choose it |
+| --- | --- |
+| **Auto exposure** | Start here under stable lighting. The camera adjusts its exposure automatically. |
+| **Camera settings** | Use the camera's existing exposure configuration, especially if you have already set it in the manufacturer's software or driver. |
+| **Manual exposure** | Useful when auto exposure fluctuates or produces blurred markers. Set a driver-appropriate exposure value and check the live image. |
+
+Aim for clearly visible black and white marker edges with minimal blur as the disk moves. Avoid saturating the reflective metal surface or allowing the black marker border to disappear in shadow. Shorter exposure can reduce motion blur when there is sufficient light. Manual units and permitted ranges depend on the camera driver. If a mode is rejected, choose **Camera settings**. Close the camera before making further changes.
+
+### 4. Enter experiment settings
+
+| Setting | What to enter |
+| --- | --- |
+| **Disk diameter** | The measured outside diameter of the suspended lower disk, in millimeters. |
+| **Marker black border size** | The measured side length of the square ArUco marker's outer black border, in millimeters. Measure the printed marker, including its black border and excluding any surrounding white margin. |
+| **Target valid cycles** | The number of complete accepted oscillation cycles to record before automatically stopping. For example, enter `30` to collect 30 valid cycles, or use `0` to finish manually. |
+| **Language** | English or Simplified Chinese. |
+
+Enter the actual dimensions of your apparatus and click **Done**. Open the preview, check marker detection, learn the marker layout, and set zero before starting a measurement. If the marker position or disk geometry changes, learn the layout again.
 
 ## Live measurement and replay
 
@@ -102,9 +154,13 @@ The calculator is also useful for traditional trifilar pendulum experiments with
 - **Periods:** enter one value or multiple period measurements separated by spaces for each configuration. The calculator averages these values. **Add current period** imports the qualified vision-based period from the currently loaded experiment into the selected row; **Add from file** imports a saved experiment.
 - **Automatic results:** theoretical inertia, vision-based inertia, photogate-based inertia and relative errors update as the required inputs become available. No separate calculation button is needed. The photogate column works independently with manually entered periods.
 
-<p align="center"><img src="README-assets/calculator-import.gif" alt="Import the current measured period and automatically calculate inertia and errors" width="1000"></p>
-
 <p align="center"><img src="README-assets/calculator-results.png" alt="Completed inertia calculation with theoretical, vision and photogate results" width="1000"></p>
+
+<p align="center"><em>Reference values from the original experiment, shown for illustration. Enter the actual values from your own apparatus.</em></p>
+
+**Automatic calculation:** as soon as the required measurements are entered or a recorded period is imported, the calculator fills the corresponding inertia and error results.
+
+<p align="center"><img src="README-assets/calculator-import.gif" alt="Import the current measured period and automatically calculate inertia and errors" width="1000"></p>
 
 ## Experimental results
 
@@ -114,11 +170,16 @@ The project report compares three repeated vision-based trials per loading confi
 
 <p align="center"><img src="README-assets/inertia-error-comparison.png" alt="System inertia absolute percentage error relative to theoretical inertia" width="839"></p>
 
-| Configuration | Vision absolute error | Photogate absolute error |
-| --- | ---: | ---: |
-| Empty disk | 0.080% | 1.207% |
-| Disk + ring | 0.107% | 1.349% |
-| Disk + 8 steel balls | 1.255% | 3.214% |
+<table align="center">
+  <thead>
+    <tr><th>Configuration</th><th>Vision absolute error</th><th>Photogate absolute error</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Empty disk</td><td align="right">0.080%</td><td align="right">1.207%</td></tr>
+    <tr><td>Disk + ring</td><td align="right">0.107%</td><td align="right">1.349%</td></tr>
+    <tr><td>Disk + 8 steel balls</td><td align="right">1.255%</td><td align="right">3.214%</td></tr>
+  </tbody>
+</table>
 
 These percentages refer to total system inertia in the reported experiment. The results depend on the apparatus, dimensions, camera calibration, marker visibility and small-angle assumptions. Subtracting the empty-disk value to obtain a small added inertia can amplify relative uncertainty.
 
