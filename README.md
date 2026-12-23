@@ -12,7 +12,7 @@ A Windows desktop application for measuring the oscillation period and moment of
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB)
 ![Interface](https://img.shields.io/badge/UI-PySide6-41CD52)
 ![Languages](https://img.shields.io/badge/languages-English%20%2F%20Simplified%20Chinese-64748B)
-![Status](https://img.shields.io/badge/status-experimental-orange)
+![Release](https://img.shields.io/badge/release-1.0-2e8b57)
 
 [Quick start](#quick-start) · [Features](#features) · [How it works](#how-it-works) · [Calculator](#inertia-calculator) · [Experimental results](#experimental-results)
 
@@ -40,7 +40,7 @@ The project was developed for an undergraduate physics experiment comparing visi
 
 ## Quick start
 
-1. Download the portable Windows x64 archive when it is available in [Releases](https://github.com/sirikiki/Trifilar-Lab/releases).
+1. Download the Trifilar Lab 1.0 portable Windows x64 archive from [Releases](https://github.com/sirikiki/TrifilarLab/releases).
 2. Extract the entire archive to a writable directory. Keep the executable, `_internal`, `native`, and `THIRD_PARTY_LICENSES` together.
 3. Double-click `Trifilar Lab.exe`.
 4. Attach three ArUco markers (IDs 0, 1 and 2) to the lower disk, with a visible central hole and clear marker borders. Mount the camera rigidly at a slightly oblique angle and provide adequate lighting.
