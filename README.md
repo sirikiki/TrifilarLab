@@ -12,7 +12,7 @@ A Windows desktop application for measuring the oscillation period and moment of
 ![Languages](https://img.shields.io/badge/languages-English%20%2F%20Simplified%20Chinese-64748B)
 ![Status](https://img.shields.io/badge/status-experimental-orange)
 
-[Quick start](#quick-start) · [Features](#features) · [How it works](#how-it-works) · [Experimental results](#experimental-results)
+[Quick start](#quick-start) · [Features](#features) · [How it works](#how-it-works) · [Calculator](#inertia-calculator) · [Experimental results](#experimental-results)
 
 **A software made by Siri.y**
 
@@ -24,9 +24,11 @@ Trifilar Lab replaces manual timing with image-based observation of the lower di
 
 The project was developed for an undergraduate physics experiment comparing vision-based measurements with conventional photogate timing across three loading configurations: an empty disk, a disk with an annular ring, and a disk with eight steel balls.
 
+<p align="center"><img src="README-assets/main-interface.png" alt="Live ArUco detection and 3D disk view" width="1000"></p>
+
 ## Features
 
-- Live RGB acquisition from an Orbbec Gemini camera, or compatible packed stereo UVC input with matching calibration.
+- Camera discovery for Windows UVC devices and compatible cameras using the separately imported Orbbec SDK v1. Supports calibrated monocular RGB and packed stereo input.
 - ArUco marker layout learning and central-hole-assisted disk center localization.
 - Real-time twist-angle curve, 3D disk visualization and disk center position.
 - Automatic stop at a target number of qualified complete cycles, or manual stop.
@@ -37,15 +39,39 @@ The project was developed for an undergraduate physics experiment comparing visi
 ## Quick start
 
 1. Download the portable Windows x64 archive when it is available in [Releases](https://github.com/sirikiki/Trifilar-Lab/releases).
-2. Extract the entire archive to a writable directory. Keep the executable, `_internal`, `native`, `orbbec_sdk`, and `THIRD_PARTY_LICENSES` together.
+2. Extract the entire archive to a writable directory. Keep the executable, `_internal`, `native`, and `THIRD_PARTY_LICENSES` together.
 3. Double-click `Trifilar Lab.exe`. Python installation is unnecessary for the portable build.
 4. Attach three ArUco markers (IDs 0, 1 and 2) to the lower disk, with a visible central hole and clear marker borders. Mount the camera rigidly at a slightly oblique angle and provide adequate lighting.
-5. In **Settings**, select your camera, enter the actual disk diameter and marker black-border side length, and choose a target cycle count. For packed stereo, select a matching NPZ calibration file and ensure your camera uses the expected side-by-side stream and eye order.
+5. In **Settings**, scan and select your camera, import the required calibration or SDK as described below, enter the disk diameter and marker black-border side length, and choose a target cycle count.
 6. Choose **Open preview**, **Learn marker layout**, and **Set zero** after the disk has settled. Check that the markers and disk center are located reliably.
 7. Click **Start recording**, gently release the disk into torsional motion, and wait for the target cycles or use **Stop and measure**. Save the experiment to keep the JSON and CSV together.
 8. Open **Inertia calculator**, enter independently measured dimensions and masses, then import the measured period. Repeat for the desired loading conditions. Photogate periods are entered separately.
 
 A fresh installation starts with English selected. To switch languages, close the camera, save any open experiment, select **Settings → Language → Simplified Chinese → Done**.
+
+## Camera setup and calibration
+
+- **Standard USB/UVC camera:** connect the device, click **Scan cameras**, select the detected camera, and import a camera-specific calibration matching the actual resolution and lens. A monocular `.npz` or `.json` must contain `K` (3 × 3 intrinsic matrix), `D` (OpenCV distortion coefficients), and `image_size` (`[width, height]` in pixels).
+- **Packed stereo UVC camera:** import a compatible stereo NPZ containing the original physical parameters (`K_left`, `D_left`, `K_right`, `D_right`, `R`, `T`, `image_size`, `units="m"`; per-eye image size). Use a side-by-side stream with matching eye order.
+- **Supported SDK camera:** import the Windows x64 Orbbec SDK v1 by selecting `OrbbecSDK.dll` alongside its companion DLLs, scan cameras, and select the detected SDK device. The application uses its factory RGB calibration. This adapter is specific to the supported SDK interface.
+
+Select **Auto exposure**, **Camera settings** (leave the existing device controls in place), or **Manual exposure**. Auto and manual controls use the device driver or SDK; if the camera rejects a control, use Camera settings. Manual values follow the driver’s units and range.
+
+Trifilar Lab is a lightweight measurement application. For your own camera calibration, use a suitable calibration workflow before measurement. For packed stereo rigs, the guided calibration workflow in [Stereo Motion Measurement](https://github.com/sirikiki/Stereo-Motion-Measurement) can create a compatible NPZ file. No developer calibration or SDK binaries are preinstalled with Trifilar Lab.
+
+## Live measurement and replay
+
+The camera view shows detected markers and the disk center. The reconstructed disk pose and twist-angle curve update during data acquisition. Recording stops automatically after the requested number of qualified cycles, or manually with **Stop and measure**.
+
+<p align="center"><img src="README-assets/live-measurement.gif" alt="Live marker tracking, disk pose and twist-angle measurement" width="1000"></p>
+
+After a measurement, the complete waveform shows the selected extrema used to find valid oscillation cycles.
+
+<p align="center"><img src="README-assets/selected-cycles.png" alt="Twist-angle curve with selected peaks and troughs" width="1000"></p>
+
+Use the play/pause control or drag the progress slider to replay the timestamped pose and twist-angle curve. Replay follows the saved measurement timeline.
+
+<p align="center"><img src="README-assets/recording-replay.gif" alt="Playback of the measured twist-angle waveform and timeline" width="1000"></p>
 
 ## How it works
 
@@ -68,6 +94,18 @@ where $m$ is the suspended mass, $g$ is gravitational acceleration, $r$ and $R$ 
 
 The measurement combines calibrated camera geometry, planar marker-layout learning and pose estimation. When observations cannot support a reliable pose, missing measurements are retained as gaps. Selected complete cycles are used to estimate the period for the experiment.
 
+## Inertia calculator
+
+The calculator is also useful for traditional trifilar pendulum experiments with a photogate. Open **Inertia calculator** directly from the main window and enter the measured masses, suspension geometry, vertical separation and oscillation periods. A camera and vision recording are optional.
+
+- **Lower suspension R / Upper suspension r:** enter a single measured suspension radius in millimeters, or enter three positive center-to-center distances between the suspension points separated by spaces (e.g. `164 165 163`). For an approximately equilateral three-point layout, the calculator averages the three side lengths and divides by √3 to obtain the suspension radius. It displays the converted radius below the input.
+- **Periods:** enter one value or multiple period measurements separated by spaces for each configuration. The calculator averages these values. **Add current period** imports the qualified vision-based period from the currently loaded experiment into the selected row; **Add from file** imports a saved experiment.
+- **Automatic results:** theoretical inertia, vision-based inertia, photogate-based inertia and relative errors update as the required inputs become available. No separate calculation button is needed. The photogate column works independently with manually entered periods.
+
+<p align="center"><img src="README-assets/calculator-import.gif" alt="Import the current measured period and automatically calculate inertia and errors" width="1000"></p>
+
+<p align="center"><img src="README-assets/calculator-results.png" alt="Completed inertia calculation with theoretical, vision and photogate results" width="1000"></p>
+
 ## Experimental results
 
 The project report compares three repeated vision-based trials per loading configuration with conventional photogate measurements. Each vision trial used 30 selected cycles.
@@ -89,7 +127,7 @@ These percentages refer to total system inertia in the reported experiment. The 
 - JSON recordings support replay and retain timestamped measurements, pose and cycle information. Companion CSV files are intended for independent analysis.
 - Camera and layout calibration, user preferences and experiment data are local to the application. The clean distribution contains no historical recordings or developer calibration.
 - Measurements depend on sufficient marker visibility, focus, illumination, camera geometry and a stable pendulum. Check the setup and inspect the recorded waveform before accepting a period.
-- The demo input can be used to explore the interface. The inertia calculator accepts measured periods from actual experiment recordings or manually entered values.
+- The inertia calculator accepts measured periods from experimental recordings and manually entered photogate or vision periods.
 - The application implements the small-angle physical model and does not establish a universal accuracy specification for other apparatus or camera models.
 
 ## Support & get involved
