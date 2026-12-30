@@ -16,7 +16,7 @@ A Windows desktop application for measuring the oscillation period and moment of
 
 [Quick start](#quick-start) · [Features](#features) · [How it works](#how-it-works) · [Calculator](#inertia-calculator) · [Experimental results](#experimental-results) · [Build from source](BUILD.md)
 
-**Experimental team lead · Sirui Yang**
+**A software made by Siri.y**
 
 </div>
 
@@ -27,10 +27,6 @@ Trifilar Lab replaces manual timing with image-based observation of the lower di
 The project was developed for an undergraduate physics experiment comparing vision-based measurements with conventional photogate timing across three loading configurations: an empty disk, a disk with an annular ring, and a disk with eight steel balls.
 
 <p align="center"><img src="README-assets/main-interface.png" alt="Live ArUco detection and 3D disk view" width="1000"></p>
-
-## Experimental contributions
-
-I led the team and worked on the measurement software, algorithm design, camera tuning and repeated sampling. We ran three vision trials for each loading condition and used 30 selected cycles per trial. The [experimental results](#experimental-results) compare the two measurement methods against the theoretical inertia.
 
 ## Features
 
@@ -191,8 +187,6 @@ The project report compares three repeated vision-based trials per loading confi
 
 These percentages refer to total system inertia in the reported experiment. The results depend on the apparatus, dimensions, camera calibration, marker visibility and small-angle assumptions. Subtracting the empty-disk value to obtain a small added inertia can amplify relative uncertainty.
 
-For the eight steel balls alone, the absolute percentage error was **10.847% with vision** and **19.600% with the photogate**. The theoretical inertia of the balls was about one eighth of the empty disk’s inertia. The difference between two measured system values therefore had a much larger relative error when expressed as a fraction of the load inertia.
-
 ## Data and limitations
 
 - JSON recordings support replay and retain timestamped measurements, pose and cycle information. Companion CSV files are intended for independent analysis.
@@ -201,9 +195,13 @@ For the eight steel balls alone, the absolute percentage error was **10.847% wit
 - The inertia calculator accepts measured periods from experimental recordings and manually entered photogate or vision periods.
 - The application implements the small-angle physical model and does not establish a universal accuracy specification for other apparatus or camera models.
 
-## Experimental feedback
+## Support & get involved
 
-For issues with cycle selection or pose estimation, include the camera configuration, marker dimensions and a short recording with identifying details removed.
+- ⭐ **Star** the repository if you find the project useful.
+- 🍴 **Fork** it to explore adaptations, subject to the applicable licensing terms.
+- 💬 **Open an issue** to share experimental observations or reproducible problems.
+
+When sharing recordings or screenshots, review them for identifying details and include your camera configuration and measured setup dimensions where relevant.
 
 ## Acknowledgements and licensing
 
@@ -214,3 +212,13 @@ For issues with cycle selection or pose estimation, include the camera configura
 - [PyInstaller](https://pyinstaller.org/) — portable Windows packaging.
 
 Developed with AI-assisted software coding and debugging, alongside hands-on experimental setup and measurement. Third-party components retain their respective licenses. See the bundled third-party notices. A separate project-wide license has not been selected.
+
+---
+
+<div align="center">
+
+**A software developed by Siri.y — and no, not *that* Siri on your iPhone :D**
+
+Built for experiments that can be inspected, replayed, and questioned.
+
+</div>
